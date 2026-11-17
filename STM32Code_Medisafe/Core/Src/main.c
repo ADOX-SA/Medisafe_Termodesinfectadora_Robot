@@ -55,7 +55,7 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 
-#define FIRMWARE_VER "data.firm_ver.txt=\"1.39 OTA\""
+#define FIRMWARE_VER "data.firm_ver.txt=\"1.40 OTA\""
 
 /* USER CODE END PD */
 
@@ -222,8 +222,9 @@ int main(void)
 	user_gpio_init();
 	RS485_Init();
 	RelayModule_Init(REPRO1);
-	/* Al encender la maquina: todo apagado y puerta bloqueada hasta medir temperatura. */
+	/* Al encender: todo apagado y puerta desbloqueada fuera de un ciclo. */
 	MEDSAF_fsm_off_sistema();
+	MEDSAF_PUERTA_ON
 	Rfid_Wiegand_Init();
 	UltSon_Init();
 

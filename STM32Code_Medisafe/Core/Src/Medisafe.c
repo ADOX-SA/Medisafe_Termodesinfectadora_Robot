@@ -102,6 +102,7 @@ static uint32_t medsaf_cooling_timeout_tic_pausa;
 static uint8_t medsaf_ticket_activo;
 static uint8_t medsaf_pausa_por_puerta;
 static uint8_t medsaf_puerta_cierre_confirmando;
+static uint8_t medsaf_ciclo_en_curso;
 static uint8_t medsaf_reanudacion_manual_pendiente;
 static char medsaf_ticket_proceso[16];
 static char medsaf_ticket_falla[30];
@@ -143,6 +144,11 @@ static void Medsaf_ticket_finalizar(const char *medsaf_resultado);
 static void Medsaf_ticket_cerrar_instancia_actual(void);
 static void Medsaf_ticket_encolar_duraciones(void);
 
+static uint8_t Medsaf_ciclo_activo(void)
+{
+	return medsaf_ciclo_en_curso;
+}
+
 static uint8_t Medsaf_puerta_temperatura_segura(void)
 {
 	/* Para seguridad se toma el sensor mas caliente, no el promedio. */
@@ -152,7 +158,7 @@ static uint8_t Medsaf_puerta_temperatura_segura(void)
 
 static void Medsaf_puerta_desbloquear_si_segura(void)
 {
-	if (Medsaf_puerta_temperatura_segura())
+	if (!Medsaf_ciclo_activo() || Medsaf_puerta_temperatura_segura())
 	{
 		MEDSAF_PUERTA_ON
 	}
@@ -422,6 +428,7 @@ static void Medsaf_fsm_finish_runcycle(void)
 
 	case MEDSAF_FINISH_FIN:
 		MEDSAF_fsm_off_sistema();
+		medsaf_ciclo_en_curso = 0;
 		Medsaf_puerta_desbloquear_si_segura();
 		Medsaf_ticket_finalizar("STOP");
 		Medsaf_cambiar_estado(MEDSAF_END);
@@ -1579,6 +1586,7 @@ static void Medsaf_fsm_cooling_runcycle(void)
 	case MEDSAF_COOLING_FIN:
 		medsaf_cooling_timeout_tic = 0;
 		MEDSAF_fsm_off_sistema();
+		medsaf_ciclo_en_curso = 0;
 		Medsaf_puerta_desbloquear_si_segura();
 		Medsaf_ticket_finalizar("OK");
 		Medsaf_cambiar_estado(MEDSAF_END);
@@ -1844,10 +1852,12 @@ void Medsaf_fsm_init(void)
 	medsaf_error_temperatura = 0;
 	if (!medsaf_mode_config)
 	{
+		medsaf_ciclo_en_curso = 0;
 		medsaf_fsm_enable = 0;
 		Nextion_Error(REPRO1, "Programa Medisafe invalido");
 		return;
 	}
+	medsaf_ciclo_en_curso = 1;
 	medsaf_sendstate_tic = 0;
 	Medsaf_buzzer_off();
 	Medsaf_fsm_prepare_tank_init();
@@ -2196,7 +2206,14 @@ void Medsaf_fsm_runcycle(void)
 
 void Medsaf_puerta_servicio_termico(void)
 {
-	/* El limite termico tiene prioridad absoluta sobre cualquier estado. */
+	/* Fuera de un ciclo no se aplica la restriccion termica de la puerta. */
+	if (!Medsaf_ciclo_activo())
+	{
+		MEDSAF_PUERTA_ON
+		return;
+	}
+
+	/* Durante el ciclo, sus pausas y errores, bloquear por encima de 60 C. */
 	if (!Medsaf_puerta_temperatura_segura())
 	{
 		MEDSAF_PUERTA_OFF
