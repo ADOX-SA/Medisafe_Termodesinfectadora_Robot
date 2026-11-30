@@ -43,9 +43,7 @@ void MEDSAF_fsm_off_drenar_bacha(void);
 #define MEDSAF_NIVEL_BACHA_MAXIMO RM1_IN4
 #define MEDSAF_NIVEL_DETERGENTE RM1_IN5
 #define MEDSAF_LUBRICANTE RM1_IN6
-
-//#define MEDSAF_SENSOR_PUERTA RM1_IN7
-#define MEDSAF_SENSOR_PUERTA 1 //SOLO PARA PRUEBA SIN PUERTA ABIERTA.
+#define MEDSAF_SENSOR_PUERTA RM1_IN7 // Si esta en 1 -> Tapa cerrada
 
 
 //------------------------------------------------------
@@ -77,7 +75,7 @@ void MEDSAF_fsm_off_drenar_bacha(void);
 #define MEDSAF_BOM_LUBRI_ON RM1_OUT4=1;
 #define MEDSAF_SOLIN_TAPA_ON RM1_OUT5=1;
 #define MEDSAF_6_ON RM1_OUT6=1;
-#define MEDSAF_PUERTA_ON RM1_OUT7=1;
+#define MEDSAF_PUERTA_ON RM1_OUT7=1; //Puerta desbloqueada
 #define MEDSAF_SOLIN_HOT_ON RM1_OUT8=1;
 #define MEDSAF_BOM_DREN_ON RM1_OUT9=1;
 #define MEDSAF_BOM_TRIF_ON RM1_OUT10=1;
@@ -94,7 +92,7 @@ void MEDSAF_fsm_off_drenar_bacha(void);
 #define MEDSAF_BOM_LUBRI_OFF RM1_OUT4=0;
 #define MEDSAF_SOLIN_TAPA_OFF RM1_OUT5=0;
 #define MEDSAF_6_OFF RM1_OUT6=0;
-#define MEDSAF_PUERTA_OFF RM1_OUT7=0;
+#define MEDSAF_PUERTA_OFF RM1_OUT7=0; //Puerta bloqueada
 #define MEDSAF_SOLIN_HOT_OFF RM1_OUT8=0;
 #define MEDSAF_BOM_DREN_OFF RM1_OUT9=0;
 #define MEDSAF_BOM_TRIF_OFF RM1_OUT10=0;
