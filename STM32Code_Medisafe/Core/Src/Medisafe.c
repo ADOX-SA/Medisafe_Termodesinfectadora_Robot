@@ -46,6 +46,7 @@ uint8_t medsaf_error_calefactor;
 uint8_t medsaf_error_termocuplas;
 uint8_t medsaf_error_sobretemperatura;
 uint8_t medsaf_error_temperatura;
+uint8_t medsaf_error_detergente;
 MEDSAF_MODO_T medsaf_modo = MEDSAF_MODO_ESTANDAR;
 MEDSAF_PROGRAMA_T medsaf_programa = MEDSAF_PROGRAMA_P1;
 MEDSAF_NIVEL_BACHA_T medsaf_nivel_bacha;
@@ -725,6 +726,36 @@ static uint8_t Medsaf_control_nivel_invalido(void)
 	}
 
 	return 1;
+}
+
+static uint8_t Medsaf_control_detergente_inicio(void)
+{
+	if (!Medsaf_ciclo_activo() || (medsaf_state != MEDSAF_INIT) ||
+		medsaf_ticket_activo)
+		return 1;
+
+	if (MEDSAF_NIVEL_DETERGENTE)
+	{
+		if (medsaf_error_detergente)
+		{
+			medsaf_error_detergente = 0;
+			Medsaf_buzzer_off();
+			enqueue_nextion_command("data.L1_mensaje.txt=\"\"");
+			Nextion_ChangeState(REPRO1, Lavando_NextionState);
+		}
+		return 1;
+	}
+
+	if (!medsaf_error_detergente)
+	{
+		MEDSAF_fsm_off_sistema();
+		medsaf_error_detergente = 1;
+		Medsaf_buzzer_error_init();
+		Nextion_Error(REPRO1, "Falta Detergente");
+		Nextion_ChangeState(REPRO1, Error_NextionState);
+	}
+
+	return 0;
 }
 
 static uint8_t Medsaf_control_timeout_llenado(void)
@@ -1643,6 +1674,8 @@ static const char *Medsaf_get_nextion_modo_text(void)
 
 static const char *Medsaf_get_substate_text(void)
 {
+	if (medsaf_error_detergente)
+		return "ERROR_FALTA_DETERGENTE";
 	if (medsaf_error_puerta)
 		return "ERROR_PUERTA_ABIERTA";
 	if (medsaf_error_nivel_maximo)
@@ -1850,6 +1883,7 @@ void Medsaf_fsm_init(void)
 	medsaf_error_termocuplas = 0;
 	medsaf_error_sobretemperatura = 0;
 	medsaf_error_temperatura = 0;
+	medsaf_error_detergente = 0;
 	if (!medsaf_mode_config)
 	{
 		medsaf_ciclo_en_curso = 0;
@@ -2114,6 +2148,9 @@ void Medsaf_fsm_runcycle(void)
 {
 	Medsaf_buzzer_runcycle();
 	Medsaf_actualizar_nivel_bacha();
+
+	if (!Medsaf_control_detergente_inicio())
+		return;
 
 	/* En END o luego de un error solo queda activo el servicio del buzzer. */
 	if (!medsaf_fsm_enable && !medsaf_fsm_paused)

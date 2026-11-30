@@ -153,6 +153,7 @@ extern uint8_t medsaf_error_calefactor;
 extern uint8_t medsaf_error_termocuplas;
 extern uint8_t medsaf_error_sobretemperatura;
 extern uint8_t medsaf_error_temperatura;
+extern uint8_t medsaf_error_detergente;
 extern MEDSAF_MODO_T medsaf_modo;
 extern MEDSAF_PROGRAMA_T medsaf_programa;
 extern MEDSAF_NIVEL_BACHA_T medsaf_nivel_bacha;
