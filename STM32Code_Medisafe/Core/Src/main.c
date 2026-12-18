@@ -55,7 +55,12 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 
-#define FIRMWARE_VER "data.firm_ver.txt=\"1.41 OTA\""
+/*
+ * 1.42 TEST: version DE PRUEBA, no liberada. Agrega filtro de confirmacion
+ * de los sensores de nivel de bacha (rama fix/filtro-sensores-nivel-bacha).
+ * La version formal entregada al cliente sigue siendo la 1.41 OTA.
+ */
+#define FIRMWARE_VER "data.firm_ver.txt=\"1.42 TEST\""
 
 /* USER CODE END PD */
 
