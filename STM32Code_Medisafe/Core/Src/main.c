@@ -56,11 +56,12 @@
 /* USER CODE BEGIN PD */
 
 /*
- * 1.42 TEST: version DE PRUEBA, no liberada. Agrega filtro de confirmacion
- * de los sensores de nivel de bacha (rama fix/filtro-sensores-nivel-bacha).
+ * 1.43 TEST: version DE PRUEBA, no liberada (rama fix/filtro-sensores-nivel-bacha).
+ *   - 1.42: filtro de confirmacion de los sensores de nivel de bacha.
+ *   - 1.43: validacion del CRC de la respuesta de entradas del modulo de reles.
  * La version formal entregada al cliente sigue siendo la 1.41 OTA.
  */
-#define FIRMWARE_VER "data.firm_ver.txt=\"1.42 TEST\""
+#define FIRMWARE_VER "data.firm_ver.txt=\"1.43 TEST\""
 
 /* USER CODE END PD */
 

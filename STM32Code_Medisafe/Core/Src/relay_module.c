@@ -48,6 +48,7 @@ uint32_t lastSendTick = 0;
 uint8_t rm_input1[16];	// LAVADORA 1
 uint8_t rm_output1[16];
 uint8_t rm_input1_valid;
+uint32_t rs485_crc_error_count; // Tramas de entradas descartadas por CRC invalido.
 uint8_t l1_val08_val;
 uint8_t l2_val08_val;
 
@@ -277,6 +278,17 @@ void RS485_SaveInputStatus(uint8_t _lav)
 
 
 	if (rs485_rx_buffer[2] != 0x02) return;
+
+	/* Trama: addr, 0x02, 0x02, dato0, dato1, CRC lo, CRC hi (7 bytes).
+	 * Si el CRC no coincide (ruido en la linea) se descarta la trama y
+	 * se conservan las entradas de la lectura anterior. */
+	uint16_t crc_rx = (uint16_t)rs485_rx_buffer[5] |
+					  ((uint16_t)rs485_rx_buffer[6] << 8);
+	if (calcularCRC(rs485_rx_buffer, 5) != crc_rx)
+	{
+		rs485_crc_error_count++;
+		return;
+	}
 
 	uint8_t idx = 0;
 	for (uint8_t b = 0; b < 2; b++)
