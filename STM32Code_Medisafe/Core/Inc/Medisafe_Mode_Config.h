@@ -41,6 +41,9 @@
 /* Timeouts y limites de seguridad del proceso. */
 #define MEDSAF_TIMEOUT_LLENADO 300000
 #define MEDSAF_TIMEOUT_DRENAJE 300000
+/* Tiempo que una lectura de nivel debe mantenerse para darla por valida (ms). */
+#define MEDSAF_TIME_CONFIRMA_NIVEL_INVALIDO 3000
+#define MEDSAF_TIME_CONFIRMA_NIVEL_MAXIMO 1000
 #define MEDSAF_TIMEOUT_CALEFACCION 600000
 #define MEDSAF_TIMEOUT_DISINFECTION_HEATING 1800000
 #define MEDSAF_TIMEOUT_COOLING 600000

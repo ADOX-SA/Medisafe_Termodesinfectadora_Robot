@@ -50,6 +50,12 @@ uint8_t medsaf_error_detergente;
 MEDSAF_MODO_T medsaf_modo = MEDSAF_MODO_ESTANDAR;
 MEDSAF_PROGRAMA_T medsaf_programa = MEDSAF_PROGRAMA_P1;
 MEDSAF_NIVEL_BACHA_T medsaf_nivel_bacha;
+/* Filtro de confirmacion de los sensores de nivel (ver Medsaf_actualizar_nivel_bacha). */
+static uint8_t medsaf_nivel_invalido_pendiente;
+static uint32_t medsaf_nivel_invalido_desde;
+static uint8_t medsaf_maximo_pendiente;
+static uint32_t medsaf_maximo_desde;
+static uint8_t medsaf_maximo_confirmado;
 static const MEDSAF_MODE_CONFIG_T *medsaf_mode_config;
 
 uint32_t medsaf_pre_wash_tic;
@@ -690,7 +696,7 @@ static uint8_t Medsaf_control_puerta(void)
 
 static uint8_t Medsaf_control_nivel_maximo(void)
 {
-	if (MEDSAF_NIVEL_BACHA_MAXIMO)
+	if (medsaf_maximo_confirmado)
 	{
 		if (!medsaf_error_nivel_maximo)
 		{
@@ -1826,34 +1832,75 @@ static const char *Medsaf_get_substate_text(void)
 
 void Medsaf_actualizar_nivel_bacha(void)
 {
+	MEDSAF_NIVEL_BACHA_T medsaf_nivel_crudo;
+	uint32_t medsaf_ahora = HAL_GetTick();
+
 	if (!MEDSAF_NIVEL_BACHA_BAJO && !MEDSAF_NIVEL_BACHA_MEDIO &&
 		!MEDSAF_NIVEL_BACHA_ALTO && !MEDSAF_NIVEL_BACHA_MAXIMO)
 	{
-		medsaf_nivel_bacha = MEDSAF_BACHA_EMPTY;
+		medsaf_nivel_crudo = MEDSAF_BACHA_EMPTY;
 	}
 	else if (MEDSAF_NIVEL_BACHA_BAJO && !MEDSAF_NIVEL_BACHA_MEDIO &&
 			 !MEDSAF_NIVEL_BACHA_ALTO && !MEDSAF_NIVEL_BACHA_MAXIMO)
 	{
-		medsaf_nivel_bacha = MEDSAF_BACHA_LOW;
+		medsaf_nivel_crudo = MEDSAF_BACHA_LOW;
 	}
 	else if (MEDSAF_NIVEL_BACHA_BAJO && MEDSAF_NIVEL_BACHA_MEDIO &&
 			 !MEDSAF_NIVEL_BACHA_ALTO && !MEDSAF_NIVEL_BACHA_MAXIMO)
 	{
-		medsaf_nivel_bacha = MEDSAF_BACHA_MEDIUM;
+		medsaf_nivel_crudo = MEDSAF_BACHA_MEDIUM;
 	}
 	else if (MEDSAF_NIVEL_BACHA_BAJO && MEDSAF_NIVEL_BACHA_MEDIO &&
 			 MEDSAF_NIVEL_BACHA_ALTO && !MEDSAF_NIVEL_BACHA_MAXIMO)
 	{
-		medsaf_nivel_bacha = MEDSAF_BACHA_HIGH;
+		medsaf_nivel_crudo = MEDSAF_BACHA_HIGH;
 	}
 	else if (MEDSAF_NIVEL_BACHA_BAJO && MEDSAF_NIVEL_BACHA_MEDIO &&
 			 MEDSAF_NIVEL_BACHA_ALTO && MEDSAF_NIVEL_BACHA_MAXIMO)
 	{
-		medsaf_nivel_bacha = MEDSAF_BACHA_FULL;
+		medsaf_nivel_crudo = MEDSAF_BACHA_FULL;
 	}
 	else
 	{
+		medsaf_nivel_crudo = MEDSAF_BACHA_NIVEL_ERROR;
+	}
+
+	/*
+	 * Una combinacion fuera de orden (salpicadura, gota, ruido en la trama RS485)
+	 * solo se acepta como error si se mantiene MEDSAF_TIME_CONFIRMA_NIVEL_INVALIDO.
+	 * Mientras tanto se conserva el ultimo nivel valido.
+	 */
+	if (medsaf_nivel_crudo != MEDSAF_BACHA_NIVEL_ERROR)
+	{
+		medsaf_nivel_invalido_pendiente = 0;
+		medsaf_nivel_bacha = medsaf_nivel_crudo;
+	}
+	else if (!medsaf_nivel_invalido_pendiente)
+	{
+		medsaf_nivel_invalido_pendiente = 1;
+		medsaf_nivel_invalido_desde = medsaf_ahora;
+	}
+	else if ((medsaf_ahora - medsaf_nivel_invalido_desde) >=
+			 MEDSAF_TIME_CONFIRMA_NIVEL_INVALIDO)
+	{
 		medsaf_nivel_bacha = MEDSAF_BACHA_NIVEL_ERROR;
+	}
+
+	/* El sensor MAXIMO es de seguridad: confirmacion corta. */
+	if (!MEDSAF_NIVEL_BACHA_MAXIMO)
+	{
+		medsaf_maximo_pendiente = 0;
+		medsaf_maximo_confirmado = 0;
+	}
+	else if (!medsaf_maximo_pendiente)
+	{
+		medsaf_maximo_pendiente = 1;
+		medsaf_maximo_desde = medsaf_ahora;
+	}
+	else if ((medsaf_ahora - medsaf_maximo_desde) >=
+			 MEDSAF_TIME_CONFIRMA_NIVEL_MAXIMO)
+	{
+		medsaf_maximo_confirmado = 1;
 	}
 }
 
