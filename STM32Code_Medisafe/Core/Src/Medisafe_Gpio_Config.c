@@ -69,13 +69,19 @@ void MEDSAF_fsm_off_puerta_sole(void)
 {
 	MEDSAF_PUERTA_OFF
 }
+/*
+ * La salida de lubricante (OUT4) se usa para comandar el detergente:
+ * se enciende y apaga siempre junto con la bomba de detergente (OUT12).
+ */
 void MEDSAF_fsm_on_detergente(void)
 {
 	MEDSAF_BOM_DET_ON
+	MEDSAF_BOM_LUBRI_ON
 }
 void MEDSAF_fsm_off_detergente(void)
 {
 	MEDSAF_BOM_DET_OFF
+	MEDSAF_BOM_LUBRI_OFF
 }
 
 void MEDSAF_fsm_on_cold_water(void)

@@ -55,7 +55,11 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 
-#define FIRMWARE_VER "data.firm_ver.txt=\"1.41 OTA\""
+/*
+ * 1.41b OTA: 1.41 OTA + la salida de lubricante (OUT4) acompana a la de
+ * detergente (OUT12). Rama feature/lubricante-con-detergente.
+ */
+#define FIRMWARE_VER "data.firm_ver.txt=\"1.41b OTA\""
 
 /* USER CODE END PD */
 
