@@ -8,7 +8,7 @@ Archivos para la actualización por la Node OTA:
 - `Node_Unificada_PRUEBA.bin`: Node unificada **en prueba**, del repositorio Carga_OTA_NodeToSTM32. No reemplaza a `node_ota.bin` hasta completar las pruebas físicas.
 - `medisafe_c8t6.bin`: STM32F103C8T6, versión 1.41 OTA.
 - `medisafe_cbt6.bin`: STM32F103CBT6, versión 1.41 OTA.
-- `medisafe_nextion_entrega_2026-11-30.hmi`: proyecto fuente de la pantalla Nextion entregado junto con la 1.41 (copia de `Nextion/Medisafe_Termodesinfectadora_NX8048P050_011.HMI` en ese commit). El equipo instalado muestra "Versión pantalla: 2.9".
+- `medisafe_nextion_v2.9.hmi`: proyecto fuente de la pantalla Nextion, versión 2.9, entregado el 30/11/2026 junto con la 1.41 (copia de `Nextion/Medisafe_Termodesinfectadora_NX8048P050_011.HMI` en ese commit). El equipo instalado muestra "Versión pantalla: 2.9".
 
 ## C8T6 o CBT6: sirve el mismo binario
 
